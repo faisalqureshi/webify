@@ -416,7 +416,7 @@ class MDfile:
         if self.get_preprocess_buffer(): 
             self.logger.warning('Markdown mustache preprocessing is only available when converting to html: %s' % self.filepath)
 
-        pdoc_args.add('highlight-style', self.get_highlight_style())
+        pdoc_args.add(util.pandoc_highlight_option(), self.get_highlight_style())
         pdoc_args.add_var('graphics=true')
         pdf_engine = self.get_pdf_engine()
         if pdf_engine:
@@ -520,8 +520,8 @@ class MDfile:
             logger_file.info('Preprocessing markdown buffer using mustache')
             self.buffer = util.mustache_renderer(template=self.buffer, render_filepath=self.filepath, context=rc.data(), src_filepath=self.filepath)
         
-        pdoc_args.add('highlight-style', self.get_highlight_style())
-        pdoc_args.add_flag('mathjax')
+        pdoc_args.add(util.pandoc_highlight_option(), self.get_highlight_style())
+        pdoc_args.add_flag(util.pandoc_mathjax_arg().lstrip('-'))
         pdoc_args.add('css', self.get_cssfiles())
 
         # Case 1

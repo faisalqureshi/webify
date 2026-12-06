@@ -106,7 +106,7 @@ class JupyterNotebookfile:
     def get_metadata(self):
         assert(self.loaded)
 
-        pdoc_args =  ['--mathjax','--highlight-style=pygments']
+        pdoc_args = util.pandoc_html_snippet_args()
         try:
             if isinstance(self.lesson_plan, str):
                 lesson_plan = pypandoc.convert_text(self.lesson_plan, to='html', format='md', extra_args=pdoc_args)

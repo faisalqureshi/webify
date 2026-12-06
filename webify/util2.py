@@ -15,12 +15,40 @@ import jinja2
 import fnmatch 
 import file_processor 
 
+# Pandoc 3.8 renamed --highlight-style to --syntax-highlighting and
+# deprecated --mathjax in favour of --math-method=mathjax.  Older pandoc
+# releases (e.g., Debian's, used in the Dockerfile) know only the old
+# names.  Detect support once from `pandoc --help` and pick the right one.
+_pandoc_help = None
+
+def _pandoc_supports(option):
+    global _pandoc_help
+    if _pandoc_help is None:
+        try:
+            _pandoc_help = subprocess.run([pypandoc.get_pandoc_path(), '--help'],
+                                          capture_output=True, text=True).stdout
+        except Exception:
+            _pandoc_help = ''
+    return option in _pandoc_help
+
+def pandoc_highlight_option():
+    """Name (without leading --) of pandoc's syntax highlighting style option."""
+    return 'syntax-highlighting' if _pandoc_supports('--syntax-highlighting') else 'highlight-style'
+
+def pandoc_mathjax_arg():
+    """Pandoc command-line argument that selects MathJax for math."""
+    return '--math-method=mathjax' if _pandoc_supports('--math-method') else '--mathjax'
+
+def pandoc_html_snippet_args():
+    """Pandoc arguments for converting small markdown snippets to HTML."""
+    return [pandoc_mathjax_arg(), '--%s=pygments' % pandoc_highlight_option()]
+
 def filter_pandoc(str):
     logger = WebifyLogger.get('mdfile')
     try:
         s = str.strip(' ')
         if s[0:8] == '_pandoc_':
-            pdoc_args = ['--mathjax','--highlight-style=pygments']
+            pdoc_args = pandoc_html_snippet_args()
             s = pypandoc.convert_text(s[8:], to='html', format='md', extra_args=pdoc_args)
             s = s.replace('<p>', '', 1)                
             s = ''.join(s.rsplit('</p>', 1))
