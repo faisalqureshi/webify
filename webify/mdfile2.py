@@ -641,7 +641,11 @@ class MDfile:
                     self._log_latex_error(log_path, output_filepath)
                     return 'error', '', self.filepath
 
-                shutil.move(pdf_path, output_filepath)
+                # Copy into the existing file rather than rename over it.  A
+                # rename shows up as a new file, and PDF viewers that reload
+                # on change (VS Code's pdf extension) miss it.  The temporary
+                # folder, and the PDF in it, go when the with block ends.
+                shutil.copyfile(pdf_path, output_filepath)
         finally:
             os.chdir(cwd)
 
